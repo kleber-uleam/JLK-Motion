@@ -78,7 +78,8 @@ function initModals() {
       abierto = modal;
       disparador = button;
       modal.hidden = false;
-      var cancelar = modal.querySelector("[data-modal-close]");
+      // El scrim también cierra, pero no puede recibir foco: el foco va al botón.
+      var cancelar = modal.querySelector("button[data-modal-close]");
       if (cancelar) {
         cancelar.focus();
       }
