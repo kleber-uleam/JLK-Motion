@@ -7,4 +7,5 @@ media/
 .superpowers/
 *.log
 *.ini
-docs/
+docs/superpowers/
+docs/DESIGN-Editorial&Kinetic.md
