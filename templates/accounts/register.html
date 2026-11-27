@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta · JLK Motion{% endblock %}
+
+{% block content %}
+  <section class="auth">
+    <div class="auth__card">
+      <p class="label-caps text-muted">Nueva cuenta</p>
+      <h1 class="headline-lg auth__title">Sumate al movimiento</h1>
+
+      <form method="post" novalidate class="auth__form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form-alert">
+            {% for error in form.non_field_errors %}
+              <p class="body-sm">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}" class="label-caps field__label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="body-sm field__help">{{ field.help_text|safe }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary auth__submit">Crear cuenta</button>
+      </form>
+
+      <p class="body-sm auth__alt text-muted">
+        ¿Ya tenés cuenta? <a href="{% url 'accounts:login' %}" class="link-underline">Iniciá sesión</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

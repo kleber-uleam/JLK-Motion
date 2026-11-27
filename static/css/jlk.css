@@ -416,8 +416,131 @@ body {
   cursor: not-allowed;
 }
 
+/* ---------- Enlaces secundarios ---------- */
+
+.link-underline {
+  color: var(--onyx);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  color: var(--terracotta);
+}
+
+.nav-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.nav-link--button {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+/* ---------- Formularios ---------- */
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.field__label {
+  color: var(--dim-grey);
+}
+
+.field__help {
+  margin: 0;
+  color: var(--dim-grey);
+}
+
+.field__help ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.field__error {
+  margin: 0;
+  color: var(--error);
+}
+
+.field-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--onyx);
+  background-color: var(--bright-snow);
+  color: var(--onyx);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.field-input:focus {
+  outline: 2px solid var(--onyx);
+  outline-offset: 0;
+}
+
+textarea.field-input {
+  height: auto;
+  padding: 0.625rem 0.75rem;
+}
+
+.form-alert {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--on-error-container);
+  background-color: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.form-alert p {
+  margin: 0;
+}
+
+/* ---------- Pantallas de cuenta ---------- */
+
+.auth {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 480px;
+  padding: 2.5rem;
+  background-color: var(--bright-snow);
+  border: 1px solid var(--onyx);
+}
+
+.auth__title {
+  margin-top: 0.5rem;
+}
+
+.auth__form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.auth__submit {
+  width: 100%;
+}
+
+.auth__alt {
+  margin: 1.5rem 0 0;
+}
+
 @media (min-width: 768px) {
   .messages {
     padding: 1.5rem 3rem 0;
+  }
+
+  .auth__card {
+    box-shadow: 4px 4px 0 0 var(--onyx);
   }
 }

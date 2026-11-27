@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Ingresar · JLK Motion{% endblock %}
+
+{% block content %}
+  <section class="auth">
+    <div class="auth__card">
+      <p class="label-caps text-muted">Acceso</p>
+      <h1 class="headline-lg auth__title">Ingresá a tu cuenta</h1>
+
+      <form method="post" novalidate class="auth__form">
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="{{ redirect_field_name }}" value="{{ next }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="form-alert">
+            {% for error in form.non_field_errors %}
+              <p class="body-sm">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}" class="label-caps field__label">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}
+            <p class="body-sm field__error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}" class="label-caps field__label">{{ form.password.label }}</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}
+            <p class="body-sm field__error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary auth__submit">Ingresar</button>
+      </form>
+
+      <p class="body-sm auth__alt text-muted">
+        ¿Todavía no tenés cuenta? <a href="{% url 'accounts:register' %}" class="link-underline">Creá una cuenta</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

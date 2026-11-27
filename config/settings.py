@@ -130,7 +130,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Authentication
 
-LOGIN_URL = '/cuentas/login/'
+LOGIN_URL = 'accounts:login'
 
 LOGIN_REDIRECT_URL = 'core:home'
 
