@@ -71,7 +71,7 @@
           <p class="body-sm text-error">Hay líneas no disponibles: revisá el carrito antes de continuar.</p>
           <span class="btn btn-primary is-disabled" aria-disabled="true">Ir al checkout</span>
         {% else %}
-          <a href="/checkout/" class="btn btn-primary cart__checkout">Ir al checkout</a>
+          <a href="{% url 'orders:checkout' %}" class="btn btn-primary cart__checkout">Ir al checkout</a>
         {% endif %}
 
         <a href="{% url 'catalog:list' %}" class="btn btn-secondary cart__continue">Seguir comprando</a>

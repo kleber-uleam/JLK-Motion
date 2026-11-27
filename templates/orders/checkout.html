@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load jlk %}
+
+{% block title %}Checkout · JLK Motion{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <h1 class="headline-xl">Checkout</h1>
+    <p class="mono-spec text-muted">{{ cart.count }} unidad{{ cart.count|pluralize:"es" }}</p>
+  </header>
+
+  {% if blocked %}
+    <div class="form-alert checkout__alert">
+      <p class="label-caps">Checkout bloqueado</p>
+      <ul class="body-sm">
+        {% for linea in cart.lines %}
+          {% if linea.problem %}
+            <li>{{ linea.product.name|default:"Producto eliminado" }}{% if linea.size_label %} talla {{ linea.size_label }}{% endif %}: {{ linea.problem }}</li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+      <p class="body-sm">Ajustá esas líneas en el carrito para seguir.</p>
+      <a href="{% url 'cart:detail' %}" class="link-underline body-sm">Volver al carrito</a>
+    </div>
+  {% endif %}
+
+  <div class="checkout">
+    <form method="post" class="checkout__form" novalidate>
+      {% csrf_token %}
+
+      <section class="checkout__section">
+        <h2 class="label-caps text-muted">Datos de envío</h2>
+        <div class="checkout__grid">
+          <div class="checkout__field">
+            <label for="{{ form.full_name.id_for_label }}" class="label-caps field__label">{{ form.full_name.label }}</label>
+            {{ form.full_name }}
+            {% for error in form.full_name.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div class="checkout__field">
+            <label for="{{ form.phone.id_for_label }}" class="label-caps field__label">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div class="checkout__field checkout__field--full">
+            <label for="{{ form.address.id_for_label }}" class="label-caps field__label">{{ form.address.label }}</label>
+            {{ form.address }}
+            {% for error in form.address.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="checkout__section">
+        <h2 class="label-caps text-muted">
+          Pago simulado
+          <span class="badge badge--simulado label-caps">Simulado</span>
+        </h2>
+        <p class="body-sm text-muted">No se realiza ningún cobro real.</p>
+        <div class="checkout__grid">
+          <div class="checkout__field checkout__field--full">
+            <label for="{{ form.card_name.id_for_label }}" class="label-caps field__label">{{ form.card_name.label }}</label>
+            {{ form.card_name }}
+            {% for error in form.card_name.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div class="checkout__field checkout__field--full">
+            <label for="{{ form.card_number.id_for_label }}" class="label-caps field__label">{{ form.card_number.label }}</label>
+            {{ form.card_number }}
+            {% for error in form.card_number.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div class="checkout__field">
+            <label for="{{ form.card_expiry.id_for_label }}" class="label-caps field__label">{{ form.card_expiry.label }}</label>
+            {{ form.card_expiry }}
+            {% for error in form.card_expiry.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div class="checkout__field">
+            <label for="{{ form.card_cvv.id_for_label }}" class="label-caps field__label">{{ form.card_cvv.label }}</label>
+            {{ form.card_cvv }}
+            {% for error in form.card_cvv.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      {% if blocked %}
+        <p class="body-sm text-muted checkout__blocked-note">Las líneas marcadas no se pueden comprar: resolvelas en el carrito antes de cerrar el pedido.</p>
+      {% else %}
+        <button type="submit" class="btn btn-primary checkout__submit">Confirmar pedido</button>
+      {% endif %}
+    </form>
+
+    <aside class="checkout__summary">
+      <p class="label-caps text-muted">Resumen del pedido</p>
+      <ul class="checkout-summary__lines">
+        {% for linea in cart.lines %}
+          <li class="checkout-summary__line">
+            <p class="headline-sm">{{ linea.product.name|default:"Producto eliminado" }}</p>
+            <p class="label-caps text-muted">Talla {{ linea.size_label|default:"—" }} × {{ linea.quantity }}</p>
+            <p class="mono-spec">${{ linea.subtotal|usd }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="checkout-summary__total">
+        <p class="label-caps">Total</p>
+        <p class="headline-lg">${{ cart.total|usd }}</p>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

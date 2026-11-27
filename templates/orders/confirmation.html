@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load jlk %}
+
+{% block title %}Pedido {{ order.payment_ref }} · JLK Motion{% endblock %}
+
+{% block content %}
+  <article class="confirmation">
+    <p class="label-caps text-spectrum">Pedido confirmado</p>
+    <div class="confirmation__head">
+      <h1 class="confirmation__ref">{{ order.payment_ref }}</h1>
+      {% include "orders/_status_badge.html" with status=order.status %}
+    </div>
+
+    <div class="confirmation__body">
+      <section>
+        <h2 class="label-caps text-muted">Detalle del pedido</h2>
+        <ul class="confirmation__lines">
+          {% for item in order.items.all %}
+            <li class="confirmation__line">
+              <div>
+                <p class="headline-sm">{{ item.product_name }}</p>
+                <p class="label-caps text-muted">Talla {{ item.size_label }} × {{ item.quantity }}</p>
+              </div>
+              <p class="mono-spec">${{ item.subtotal|usd }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="confirmation__total">
+          <p class="label-caps">Total</p>
+          <p class="headline-md">${{ order.total|usd }}</p>
+        </div>
+      </section>
+
+      <section class="confirmation__shipping">
+        <h2 class="label-caps text-muted">Envío</h2>
+        <p class="body-sm">{{ order.full_name }}</p>
+        <p class="body-sm">{{ order.phone }}</p>
+        <p class="body-sm">{{ order.address|linebreaksbr }}</p>
+      </section>
+    </div>
+
+    <div class="confirmation__actions">
+      <a href="/mis-pedidos/" class="btn btn-primary">Ver mis pedidos</a>
+      <a href="{% url 'catalog:list' %}" class="btn btn-secondary">Seguir comprando</a>
+    </div>
+  </article>
+{% endblock %}
