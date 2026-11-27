@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}JLK Motion{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/jlk.css' %}">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-onyx: #141413;
+      --color-bright-snow: #f7f7f5;
+      --color-alabaster: #ebebe8;
+      --color-dim-grey: #6e6e6a;
+      --color-terracotta: #d94e28;
+      --color-spectrum: #2b59ff;
+      --font-display: "Space Grotesk", sans-serif;
+      --font-body: "Hanken Grotesk", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+  </style>
+</head>
+<body>
+  <a href="#contenido" class="skip-link label-caps">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="/" class="brand">JLK Motion</a>
+
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="/catalogo/" class="nav-link">Catálogo</a>
+        <a href="/mis-pedidos/" class="nav-link">Mis pedidos</a>
+        <a href="/carrito/" class="nav-link">
+          Carrito
+          <span class="cart-badge">{{ cart_count|default:0 }}</span>
+        </a>
+        <a href="/cuentas/login/" class="nav-link">Ingresar</a>
+      </nav>
+
+      <button type="button" id="mobile-menu-toggle" class="menu-toggle label-caps"
+              aria-controls="mobile-menu" aria-expanded="false">
+        Menú
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu">
+      <a href="/catalogo/" class="nav-link">Catálogo</a>
+      <a href="/mis-pedidos/" class="nav-link">Mis pedidos</a>
+      <a href="/carrito/" class="nav-link">
+        Carrito
+        <span class="cart-badge">{{ cart_count|default:0 }}</span>
+      </a>
+      <a href="/cuentas/login/" class="nav-link">Ingresar</a>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="messages" role="status">
+      {% for message in messages %}
+        <p class="message message--{{ message.tags }} body-md">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="contenido" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span class="brand">JLK Motion</span>
+      <span class="mono-spec site-footer__meta">Rendimiento técnico · Guayaquil, Ecuador</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/jlk.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
