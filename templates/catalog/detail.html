@@ -42,7 +42,17 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-primary detail__submit" disabled>Agregar al carrito</button>
+      {% if product.is_sold_out %}
+        <p class="body-sm text-muted">Este producto está agotado. Volvé pronto.</p>
+      {% else %}
+        <form method="post" action="{% url 'cart:add' %}" class="detail__form" data-add-to-cart>
+          {% csrf_token %}
+          <input type="hidden" name="variant_id" value="" data-variant-input>
+          <input type="hidden" name="quantity" value="1">
+          <p class="body-sm field__error" id="size-error" hidden>Elegí una talla disponible.</p>
+          <button type="submit" class="btn btn-primary detail__submit" data-add-button disabled>Agregar al carrito</button>
+        </form>
+      {% endif %}
     </div>
   </article>
 {% endblock %}
