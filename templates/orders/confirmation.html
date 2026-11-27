@@ -40,7 +40,7 @@
     </div>
 
     <div class="confirmation__actions">
-      <a href="/mis-pedidos/" class="btn btn-primary">Ver mis pedidos</a>
+      <a href="{% url 'orders:history' %}" class="btn btn-primary">Ver mis pedidos</a>
       <a href="{% url 'catalog:list' %}" class="btn btn-secondary">Seguir comprando</a>
     </div>
   </article>

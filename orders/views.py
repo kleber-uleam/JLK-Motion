@@ -47,3 +47,17 @@ def confirmation(request, pk):
         Order.objects.prefetch_related("items"), pk=pk, user=request.user
     )
     return render(request, "orders/confirmation.html", {"order": pedido})
+
+
+@login_required
+def order_history(request):
+    pedidos = Order.objects.filter(user=request.user).prefetch_related("items")
+    return render(request, "orders/history.html", {"orders": pedidos})
+
+
+@login_required
+def order_detail(request, pk):
+    pedido = get_object_or_404(
+        Order.objects.prefetch_related("items"), pk=pk, user=request.user
+    )
+    return render(request, "orders/detail.html", {"order": pedido})

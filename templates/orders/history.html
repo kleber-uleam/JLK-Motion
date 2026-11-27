@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load jlk %}
+
+{% block title %}Mis pedidos · JLK Motion{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <h1 class="headline-xl">Mis pedidos</h1>
+    <p class="mono-spec text-muted">{{ orders|length }} pedido{{ orders|length|pluralize:"s" }}</p>
+  </header>
+
+  {% if orders %}
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th class="label-caps">Pedido</th>
+          <th class="label-caps">Fecha</th>
+          <th class="label-caps">Estado</th>
+          <th class="label-caps history-table__total-cell">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr class="history-table__row">
+            <td>
+              <a href="{% url 'orders:detail' order.pk %}" class="mono-spec product-card__link">{{ order.payment_ref }}</a>
+            </td>
+            <td class="mono-spec text-muted">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+            <td>{% include "orders/_status_badge.html" with status=order.status %}</td>
+            <td class="mono-spec history-table__total-cell">${{ order.total|usd }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty">
+      <h2 class="headline-lg">Todavía no tenés pedidos</h2>
+      <p class="body-md text-muted">Cuando cierres tu primera compra, vas a encontrarla acá.</p>
+      <a href="{% url 'catalog:list' %}" class="btn btn-secondary">Ir al catálogo</a>
+    </div>
+  {% endif %}
+{% endblock %}
