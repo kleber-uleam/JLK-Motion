@@ -121,6 +121,19 @@ class DashboardProductTests(TestCase):
         )
         self.assertContains(self.client.get("/catalogo/"), "Speed Runner")
 
+    def test_rechaza_dos_filas_con_la_misma_talla(self):
+        self.login(self.staff)
+        datos = self.datos_producto()
+        datos.update(
+            self.datos_formset([(self.tallas[0], 3), (self.tallas[0], 6)])
+        )
+
+        response = self.client.post("/panel/productos/nuevo/", datos)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Product.objects.filter(slug="speed-runner").exists())
+        self.assertContains(response, "misma talla")
+
     def test_editar_stock_de_una_talla(self):
         self.login(self.staff)
         datos = self.datos_producto(name="Runner Pro", slug="runner-pro")

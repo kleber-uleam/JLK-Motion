@@ -51,10 +51,8 @@ class BaseProductSizeFormSet(BaseInlineFormSet):
     """Evita dos filas para la misma talla en el mismo producto."""
 
     def clean(self):
-        super().clean()
-        if any(self.errors):
-            return
-
+        # La unicidad del modelo corre en `super().clean()` y daría un mensaje
+        # genérico; la talla repetida se detecta antes para explicarla mejor.
         vistas = set()
         for form in self.forms:
             if not form.cleaned_data or form.cleaned_data.get("DELETE"):
@@ -67,6 +65,8 @@ class BaseProductSizeFormSet(BaseInlineFormSet):
                     "Hay dos filas con la misma talla: elegí cada talla una sola vez."
                 )
             vistas.add(talla.pk)
+
+        super().clean()
 
 
 ProductSizeFormSet = inlineformset_factory(
