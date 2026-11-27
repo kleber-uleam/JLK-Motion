@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-hidden="true" focusable="false">
+  <rect width="400" height="500" fill="#ebebe8"/>
+  <g stroke="#141413" stroke-opacity="0.18" stroke-width="1">
+    <line x1="0" y1="0" x2="400" y2="500"/>
+    <line x1="400" y1="0" x2="0" y2="500"/>
+  </g>
+  <text x="200" y="256" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="6" fill="#6e6e6a">JLK</text>
+</svg>

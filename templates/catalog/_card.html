@@ -1,0 +1,26 @@
+{% load static %}
+<article class="product-card">
+  <a href="{% url 'catalog:detail' product.slug %}" class="product-card__media">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="" class="product-card__image" loading="lazy">
+    {% else %}
+      <img src="{% static 'img/placeholder.svg' %}" alt="" class="product-card__image" loading="lazy">
+    {% endif %}
+    {% if product.is_sold_out %}
+      <span class="badge badge--agotado label-caps">Agotado</span>
+    {% endif %}
+  </a>
+
+  <div class="product-card__body">
+    <p class="mono-spec text-muted">{{ product.category.name }}</p>
+    <h3 class="headline-sm product-card__name">
+      <a href="{% url 'catalog:detail' product.slug %}" class="product-card__link">{{ product.name }}</a>
+    </h3>
+    <p class="product-card__price mono-spec">
+      {% if product.display_price < product.price %}
+        <s class="product-card__price-old">${{ product.price|floatformat:2 }}</s>
+      {% endif %}
+      <span>${{ product.display_price|floatformat:2 }}</span>
+    </p>
+  </div>
+</article>

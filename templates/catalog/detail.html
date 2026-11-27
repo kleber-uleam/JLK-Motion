@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} · JLK Motion{% endblock %}
+
+{% block content %}
+  <article class="detail">
+    <div class="detail__media">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="detail__image">
+      {% else %}
+        <img src="{% static 'img/placeholder.svg' %}" alt="" class="detail__image">
+      {% endif %}
+    </div>
+
+    <div class="detail__info">
+      <p class="label-caps text-muted">{{ product.category.name }}</p>
+      <h1 class="headline-xl">{{ product.name }}</h1>
+
+      <p class="detail__price mono-spec">
+        {% if product.display_price < product.price %}
+          <s class="detail__price-old">${{ product.price|floatformat:2 }}</s>
+        {% endif %}
+        <span>${{ product.display_price|floatformat:2 }}</span>
+      </p>
+
+      <p class="body-md">{{ product.description }}</p>
+
+      {% if product.is_sold_out %}
+        <p class="badge badge--agotado-static label-caps">Agotado</p>
+      {% endif %}
+
+      <div class="sizes">
+        <p class="label-caps field__label">Talla</p>
+        <div class="sizes__grid">
+          {% for variante in product.sizes.all %}
+            <label class="size-option{% if not variante.available %} size-option--sold-out{% endif %}">
+              <input class="size-option__input" type="radio" name="variant_id" id="talla-{{ variante.pk }}" value="{{ variante.pk }}"{% if not variante.available %} disabled{% endif %}>
+              <span class="size-option__label mono-spec">{{ variante.size.label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary detail__submit" disabled>Agregar al carrito</button>
+    </div>
+  </article>
+{% endblock %}

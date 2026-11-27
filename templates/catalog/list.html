@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo · JLK Motion{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <h1 class="headline-xl">Catálogo</h1>
+    <p class="mono-spec text-muted">{{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize:"s" }}</p>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="filters__row">
+      <div class="field filters__field filters__field--search">
+        <label for="filtro-q" class="label-caps field__label">Buscar</label>
+        <input id="filtro-q" type="search" name="q" value="{{ filtros.q }}" placeholder="Running, trail, buzo…" class="field-input">
+      </div>
+
+      <div class="field filters__field">
+        <label for="filtro-categoria" class="label-caps field__label">Categoría</label>
+        <select id="filtro-categoria" name="category" class="field-input">
+          <option value="">Todas</option>
+          {% for categoria in categories %}
+            <option value="{{ categoria.slug }}"{% if filtros.category == categoria.slug %} selected{% endif %}>{{ categoria.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field filters__field filters__field--price">
+        <label for="filtro-min" class="label-caps field__label">Mín. USD</label>
+        <input id="filtro-min" type="number" name="min" step="0.01" min="0" inputmode="decimal" value="{{ filtros.min }}" class="field-input field-input--mono">
+      </div>
+
+      <div class="field filters__field filters__field--price">
+        <label for="filtro-max" class="label-caps field__label">Máx. USD</label>
+        <input id="filtro-max" type="number" name="max" step="0.01" min="0" inputmode="decimal" value="{{ filtros.max }}" class="field-input field-input--mono">
+      </div>
+
+      <button type="submit" class="btn btn-primary filters__submit">Filtrar</button>
+    </div>
+
+    {% if hay_filtros %}
+      <div class="chips">
+        {% if filtros.q %}
+          <a href="{% querystring q=None page=None %}" class="chip label-caps">Búsqueda: {{ filtros.q }} <span aria-hidden="true">×</span></a>
+        {% endif %}
+        {% if filtros.category %}
+          <a href="{% querystring category=None page=None %}" class="chip label-caps">Categoría: {{ filtros.category }} <span aria-hidden="true">×</span></a>
+        {% endif %}
+        {% if filtros.min %}
+          <a href="{% querystring min=None page=None %}" class="chip label-caps">Desde ${{ filtros.min }} <span aria-hidden="true">×</span></a>
+        {% endif %}
+        {% if filtros.max %}
+          <a href="{% querystring max=None page=None %}" class="chip label-caps">Hasta ${{ filtros.max }} <span aria-hidden="true">×</span></a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </form>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        {% include "catalog/_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Paginación">
+        {% if page_obj.has_previous %}
+          <a href="{% querystring page=page_obj.previous_page_number %}" class="pagination__link label-caps">Anterior</a>
+        {% endif %}
+        {% for numero in page_obj.paginator.page_range %}
+          {% if numero == page_obj.number %}
+            <span class="pagination__link is-current label-caps" aria-current="page">{{ numero }}</span>
+          {% else %}
+            <a href="{% querystring page=numero %}" class="pagination__link label-caps">{{ numero }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <a href="{% querystring page=page_obj.next_page_number %}" class="pagination__link label-caps">Siguiente</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <h2 class="headline-md">Sin resultados</h2>
+      <p class="body-md text-muted">No encontramos productos con esos filtros.</p>
+      <a href="{% url 'catalog:list' %}" class="btn btn-secondary">Limpiar filtros</a>
+    </div>
+  {% endif %}
+{% endblock %}
