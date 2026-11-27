@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static jlk %}
+
+{% block title %}Panel · Productos · JLK Motion{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <h1 class="headline-xl">Panel</h1>
+    <p class="mono-spec text-muted">{{ products|length }} producto{{ products|length|pluralize:"s" }}</p>
+  </header>
+
+  <div class="dashboard__actions">
+    <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">Nuevo producto</a>
+  </div>
+
+  <table class="dashboard-table">
+    <thead>
+      <tr>
+        <th class="label-caps">Producto</th>
+        <th class="label-caps">Precio</th>
+        <th class="label-caps">Stock por talla</th>
+        <th class="label-caps">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+        <tr class="dashboard-table__row{% if not product.is_active %} dashboard-table__row--inactive{% endif %}">
+          <td>
+            <div class="dashboard-product">
+              <div class="dashboard-product__thumb">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="" class="dashboard-product__image">
+                {% else %}
+                  <img src="{% static 'img/placeholder.svg' %}" alt="" class="dashboard-product__image">
+                {% endif %}
+              </div>
+              <div class="dashboard-product__body">
+                <p class="headline-sm">{{ product.name }}</p>
+                <p class="mono-spec text-muted">{{ product.category.name }}</p>
+                {% if not product.is_active %}
+                  <span class="badge badge--inactivo label-caps">Inactivo</span>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td class="mono-spec">${{ product.display_price|usd }}</td>
+          <td>
+            <ul class="dashboard-stock">
+              {% for variante in product.sizes.all %}
+                <li class="mono-spec{% if variante.stock == 0 %} text-terracotta{% endif %}">{{ variante.size.label }} · {{ variante.stock }}</li>
+              {% empty %}
+                <li class="mono-spec text-muted">Sin tallas</li>
+              {% endfor %}
+            </ul>
+          </td>
+          <td>
+            <div class="dashboard-table__actions">
+              <a href="{% url 'dashboard:product_update' product.pk %}" class="btn btn-secondary btn--sm">Editar</a>
+              <button type="button" class="btn btn-secondary btn--sm" data-modal-open="delete-{{ product.pk }}">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="4"><p class="body-md text-muted">Todavía no hay productos cargados.</p></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% for product in products %}
+    <div class="modal" id="delete-{{ product.pk }}" hidden>
+      <div class="modal__scrim" data-modal-close></div>
+      <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delete-title-{{ product.pk }}">
+        <p class="label-caps text-muted">Eliminar producto</p>
+        <h2 class="headline-md" id="delete-title-{{ product.pk }}">{{ product.name }}</h2>
+        <p class="body-sm text-muted">Se borran sus tallas. Los pedidos ya hechos conservan su snapshot.</p>
+        <form method="post" action="{% url 'dashboard:product_delete' product.pk %}" class="modal__actions">
+          {% csrf_token %}
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Eliminar</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+{% endblock %}

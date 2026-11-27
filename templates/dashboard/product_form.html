@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}Editar producto{% else %}Nuevo producto{% endif %} · Panel · JLK Motion{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <h1 class="headline-xl">{% if product %}Editar producto{% else %}Nuevo producto{% endif %}</h1>
+    <p class="mono-spec text-muted">Panel · catálogo</p>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" class="product-form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="form-alert">
+        {% for error in form.non_field_errors %}
+          <p class="body-sm">{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="product-form__grid">
+      <div class="product-form__column">
+        {% for field in form %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}" class="label-caps field__label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="body-sm field__help">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="body-sm field__error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="product-form__column">
+        <section class="product-form__sizes">
+          <div class="product-form__sizes-head">
+            <h2 class="label-caps text-muted">Tallas y stock</h2>
+            <p class="body-sm text-muted">Dejá vacías las filas que no uses.</p>
+          </div>
+
+          {{ formset.management_form }}
+
+          {% if formset.non_form_errors %}
+            <div class="form-alert">
+              {% for error in formset.non_form_errors %}
+                <p class="body-sm">{{ error }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="formset-rows">
+            {% for fila in formset %}
+              <div class="formset-row">
+                {{ fila.id }}
+                <div class="field">
+                  <label for="{{ fila.size.id_for_label }}" class="label-caps field__label">Talla</label>
+                  {{ fila.size }}
+                  {% for error in fila.size.errors %}
+                    <p class="body-sm field__error">{{ error }}</p>
+                  {% endfor %}
+                </div>
+                <div class="field">
+                  <label for="{{ fila.stock.id_for_label }}" class="label-caps field__label">Stock</label>
+                  {{ fila.stock }}
+                  {% for error in fila.stock.errors %}
+                    <p class="body-sm field__error">{{ error }}</p>
+                  {% endfor %}
+                </div>
+                <div class="field formset-row__delete">
+                  <label for="{{ fila.DELETE.id_for_label }}" class="label-caps field__label">
+                    {{ fila.DELETE }} Borrar
+                  </label>
+                  {% for error in fila.DELETE.errors %}
+                    <p class="body-sm field__error">{{ error }}</p>
+                  {% endfor %}
+                </div>
+              </div>
+              {% for error in fila.non_field_errors %}
+                <p class="body-sm field__error">{{ error }}</p>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="product-form__actions">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{% url 'dashboard:product_list' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

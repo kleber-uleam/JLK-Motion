@@ -41,6 +41,9 @@
           <span class="cart-badge">{{ cart_count|default:0 }}</span>
         </a>
         {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <a href="{% url 'dashboard:product_list' %}" class="nav-link">Panel</a>
+          {% endif %}
           <span class="label-caps text-muted">{{ user.username }}</span>
           <form method="post" action="{% url 'accounts:logout' %}" class="nav-form">
             {% csrf_token %}
@@ -66,6 +69,9 @@
         <span class="cart-badge">{{ cart_count|default:0 }}</span>
       </a>
       {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'dashboard:product_list' %}" class="nav-link">Panel</a>
+        {% endif %}
         <span class="label-caps text-muted">{{ user.username }}</span>
         <form method="post" action="{% url 'accounts:logout' %}" class="nav-form">
           {% csrf_token %}

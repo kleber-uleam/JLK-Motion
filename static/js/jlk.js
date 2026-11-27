@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initMobileMenu();
   initSizePicker();
   initQuantityStepper();
+  initModals();
 });
 
 function initMobileMenu() {
@@ -48,6 +49,49 @@ function initSizePicker() {
       if (error) {
         error.hidden = false;
       }
+    }
+  });
+}
+
+function initModals() {
+  var abierto = null;
+  var disparador = null;
+
+  function cerrar() {
+    if (!abierto) {
+      return;
+    }
+    abierto.hidden = true;
+    abierto = null;
+    if (disparador) {
+      disparador.focus();
+      disparador = null;
+    }
+  }
+
+  document.querySelectorAll("[data-modal-open]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var modal = document.getElementById(button.getAttribute("data-modal-open"));
+      if (!modal) {
+        return;
+      }
+      abierto = modal;
+      disparador = button;
+      modal.hidden = false;
+      var cancelar = modal.querySelector("[data-modal-close]");
+      if (cancelar) {
+        cancelar.focus();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-modal-close]").forEach(function (button) {
+    button.addEventListener("click", cerrar);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && abierto) {
+      cerrar();
     }
   });
 }
