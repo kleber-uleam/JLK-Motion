@@ -7,8 +7,10 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import Product
+from orders.models import Order
 
 from .forms import ProductForm, ProductSizeFormSet
+from .services import allowed_transitions, change_order_status
 
 
 def staff_required(view):
@@ -86,6 +88,62 @@ def product_update(request, pk):
         request,
         "dashboard/product_form.html",
         {"form": form, "formset": formset, "product": producto},
+    )
+
+
+@staff_required
+def order_list(request):
+    estado = request.GET.get("status", "")
+    if estado not in Order.Status.values:
+        estado = ""
+
+    pedidos = Order.objects.select_related("user").prefetch_related("items")
+    if estado:
+        pedidos = pedidos.filter(status=estado)
+
+    return render(
+        request,
+        "dashboard/order_list.html",
+        {
+            "orders": pedidos,
+            "current_status": estado,
+            "statuses": Order.Status.choices,
+        },
+    )
+
+
+@staff_required
+def order_detail(request, pk):
+    pedido = get_object_or_404(
+        Order.objects.select_related("user").prefetch_related("items"), pk=pk
+    )
+
+    if request.method == "POST":
+        nuevo = request.POST.get("status", "")
+        if nuevo not in Order.Status.values:
+            messages.error(request, "Ese estado no existe.")
+        else:
+            try:
+                avisos = change_order_status(pedido, nuevo)
+            except ValueError as error:
+                messages.error(request, str(error))
+            else:
+                messages.success(
+                    request,
+                    f"Pedido {pedido.payment_ref} pasó a "
+                    f"«{pedido.get_status_display().lower()}».",
+                )
+                if avisos:
+                    messages.warning(
+                        request,
+                        "No se repuso el stock de: " + ", ".join(avisos) + ".",
+                    )
+        return redirect("dashboard:order_detail", pk=pedido.pk)
+
+    return render(
+        request,
+        "dashboard/order_detail.html",
+        {"order": pedido, "transitions": allowed_transitions(pedido)},
     )
 
 

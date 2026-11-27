@@ -1593,3 +1593,36 @@ textarea.field-input {
     border-top: 0;
   }
 }
+
+/* ---------- Panel: pedidos ---------- */
+
+.chip.is-current {
+  background-color: var(--onyx);
+  border-color: var(--onyx);
+  color: var(--bright-snow);
+}
+
+.dashboard__actions {
+  gap: 0.75rem;
+}
+
+.order-panel__actions {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.order-panel__actions h2 {
+  margin: 0;
+}
+
+.order-panel__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.order-panel__form {
+  margin: 0;
+}

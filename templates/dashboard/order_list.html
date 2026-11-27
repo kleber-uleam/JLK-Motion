@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load jlk %}
+
+{% block title %}Panel · Pedidos · JLK Motion{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <h1 class="headline-xl">Pedidos</h1>
+    <p class="mono-spec text-muted">{{ orders|length }} pedido{{ orders|length|pluralize:"s" }}</p>
+  </header>
+
+  <div class="dashboard__actions">
+    <a href="{% url 'dashboard:product_list' %}" class="btn btn-secondary btn--sm">Ver productos</a>
+  </div>
+
+  <nav class="chips" aria-label="Filtrar por estado">
+    <a href="{% url 'dashboard:order_list' %}" class="chip label-caps{% if not current_status %} is-current{% endif %}">Todos</a>
+    {% for valor, etiqueta in statuses %}
+      <a href="{% url 'dashboard:order_list' %}?status={{ valor }}" class="chip label-caps{% if current_status == valor %} is-current{% endif %}">{{ etiqueta }}</a>
+    {% endfor %}
+  </nav>
+
+  <table class="dashboard-table">
+    <thead>
+      <tr>
+        <th class="label-caps">Pedido</th>
+        <th class="label-caps">Cliente</th>
+        <th class="label-caps">Fecha</th>
+        <th class="label-caps">Estado</th>
+        <th class="label-caps">Total</th>
+        <th class="label-caps">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+        <tr class="dashboard-table__row">
+          <td><p class="headline-sm">{{ order.payment_ref }}</p></td>
+          <td>
+            <p class="body-sm">{{ order.full_name }}</p>
+            <p class="mono-spec text-muted">{{ order.user.username }}</p>
+          </td>
+          <td class="mono-spec text-muted">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+          <td>{% include "orders/_status_badge.html" with status=order.status %}</td>
+          <td class="mono-spec">${{ order.total|usd }}</td>
+          <td>
+            <div class="dashboard-table__actions">
+              <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-secondary btn--sm">Ver</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6"><p class="body-md text-muted">No hay pedidos con ese estado.</p></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load jlk %}
+
+{% block title %}Panel · Pedido {{ order.payment_ref }} · JLK Motion{% endblock %}
+
+{% block content %}
+  <article class="order-detail">
+    <p class="label-caps text-muted">
+      <a href="{% url 'dashboard:order_list' %}" class="link-underline">Pedidos</a>
+    </p>
+
+    <header class="order-detail__head">
+      <div>
+        <h1 class="headline-lg">{{ order.payment_ref }}</h1>
+        <p class="mono-spec text-muted">{{ order.created_at|date:"d/m/Y H:i" }} · {{ order.user.username }}</p>
+      </div>
+      {% include "orders/_status_badge.html" with status=order.status %}
+    </header>
+
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th class="label-caps">Producto</th>
+          <th class="label-caps">Talla</th>
+          <th class="label-caps">Cantidad</th>
+          <th class="label-caps">Precio</th>
+          <th class="label-caps history-table__total-cell">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr class="history-table__row">
+            <td><p class="headline-sm">{{ item.product_name }}</p></td>
+            <td class="label-caps text-muted">{{ item.size_label }}</td>
+            <td class="mono-spec">{{ item.quantity }}</td>
+            <td class="mono-spec">${{ item.unit_price|usd }}</td>
+            <td class="mono-spec history-table__total-cell">${{ item.subtotal|usd }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="order-detail__total">
+      <p class="label-caps">Total</p>
+      <p class="headline-md">${{ order.total|usd }}</p>
+    </div>
+
+    <section class="order-detail__shipping">
+      <h2 class="label-caps text-muted">Envío</h2>
+      <p class="body-sm">{{ order.full_name }}</p>
+      <p class="body-sm">{{ order.phone }}</p>
+      <p class="body-sm">{{ order.address|linebreaksbr }}</p>
+    </section>
+
+    {% if transitions %}
+      <section class="order-panel__actions">
+        <h2 class="label-caps text-muted">Cambiar estado</h2>
+        <div class="order-panel__buttons">
+          {% for valor, etiqueta in transitions %}
+            <form method="post" class="order-panel__form">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="{{ valor }}">
+              <button type="submit" class="btn {% if valor == 'cancelado' %}btn-secondary{% else %}btn-primary{% endif %}">
+                Marcar como {{ etiqueta|lower }}
+              </button>
+            </form>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}
