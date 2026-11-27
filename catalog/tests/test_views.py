@@ -125,3 +125,12 @@ class CatalogViewTests(TestCase):
         response = self.client.get("/catalogo/chaqueta-wind/")
 
         self.assertContains(response, "Agotado")
+
+    def test_precio_se_muestra_con_punto_decimal(self):
+        self.crear("Runner Pro", "runner-pro", "129.90")
+
+        listado = self.client.get("/catalogo/")
+        detalle = self.client.get("/catalogo/runner-pro/")
+
+        self.assertContains(listado, "$129.90")
+        self.assertContains(detalle, "$129.90")

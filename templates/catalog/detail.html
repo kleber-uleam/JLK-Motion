@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static jlk %}
 
 {% block title %}{{ product.name }} · JLK Motion{% endblock %}
 
@@ -19,9 +19,9 @@
 
       <p class="detail__price mono-spec">
         {% if product.display_price < product.price %}
-          <s class="detail__price-old">${{ product.price|floatformat:2 }}</s>
+          <s class="detail__price-old">${{ product.price|usd }}</s>
         {% endif %}
-        <span>${{ product.display_price|floatformat:2 }}</span>
+        <span>${{ product.display_price|usd }}</span>
       </p>
 
       <p class="body-md">{{ product.description }}</p>

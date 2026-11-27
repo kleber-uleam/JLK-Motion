@@ -1,4 +1,4 @@
-{% load static %}
+{% load static jlk %}
 <article class="product-card">
   <a href="{% url 'catalog:detail' product.slug %}" class="product-card__media">
     {% if product.image %}
@@ -18,9 +18,9 @@
     </h3>
     <p class="product-card__price mono-spec">
       {% if product.display_price < product.price %}
-        <s class="product-card__price-old">${{ product.price|floatformat:2 }}</s>
+        <s class="product-card__price-old">${{ product.price|usd }}</s>
       {% endif %}
-      <span>${{ product.display_price|floatformat:2 }}</span>
+      <span>${{ product.display_price|usd }}</span>
     </p>
   </div>
 </article>
