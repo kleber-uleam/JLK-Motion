@@ -6,6 +6,8 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from catalog.models import Category, Product, ProductSize, Size
+from orders.models import Order
+from orders.services import create_order
 
 User = get_user_model()
 
@@ -49,6 +51,26 @@ class SeedTests(TestCase):
 
         self.sembrar("--reset")
 
+        self.assertEqual(Product.objects.count(), 12)
+
+    def test_reset_borra_los_pedidos_de_los_usuarios_demo(self):
+        self.sembrar()
+        variante = ProductSize.objects.filter(stock__gt=0).first()
+        create_order(
+            user=User.objects.get(username="demo"),
+            cart={variante.pk: 1},
+            data={
+                "full_name": "Cliente Demo",
+                "phone": "0999999999",
+                "address": "Av. Siempre Viva 123",
+            },
+        )
+        self.assertEqual(Order.objects.count(), 1)
+
+        self.sembrar("--reset")
+
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertTrue(User.objects.filter(username="demo").exists())
         self.assertEqual(Product.objects.count(), 12)
 
     def test_precios_de_demo_en_dolares(self):

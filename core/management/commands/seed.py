@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from catalog.models import Category, Product, ProductSize, Size
+from orders.models import Order
 
 User = get_user_model()
 
@@ -207,6 +208,11 @@ class Command(BaseCommand):
         admin.save()
 
     def _reset(self):
+        # Order.user es PROTECT: los pedidos de los usuarios de demo se borran
+        # primero. El reset es para volver a la demo, no para conservar datos.
+        Order.objects.filter(
+            user__username__in=[DEMO_USERNAME, ADMIN_USERNAME]
+        ).delete()
         # Orden obligado: Product.category es PROTECT y ProductSize cae con el producto.
         Product.objects.all().delete()
         Category.objects.all().delete()
