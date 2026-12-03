@@ -6,6 +6,8 @@ Duración estimada: 8 a 10 minutos.
 
 ## Antes de arrancar
 
+La portada es la landing en `/`; el catálogo vive en `/catalogo/`.
+
 ```bash
 .venv/Scripts/python.exe manage.py seed --reset
 .venv/Scripts/python.exe manage.py runserver
@@ -30,7 +32,7 @@ Datos útiles: «Chaqueta Wind Run» está agotada, «Runner Lite» tiene la tal
 ## Paso 1 — Registro
 
 En `/cuentas/registro/` crear una cuenta nueva (por ejemplo `comprador` /
-`Clave12345!`). Al enviar, el sitio redirige al catálogo y muestra el aviso
+`Clave12345!`). Al enviar, el sitio redirige a la portada (`/`) y muestra el aviso
 «Cuenta creada. Ya podés comprar en JLK Motion.».
 
 ## Paso 2 — Búsqueda y filtro de precio
