@@ -1,0 +1,24 @@
+# Blueprint de Render para JLK Motion.
+# TODO(usuario): completá DATABASE_URL, ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS
+# en Render → Environment (sync: false = se cargan a mano, nunca en el repo).
+services:
+  - type: web
+    name: jlk-motion
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60"
+    healthCheckPath: /salud/
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DB_DISABLE_SERVER_SIDE_CURSORS
+        value: "false"

@@ -9,3 +9,5 @@ media/
 *.ini
 docs/superpowers/
 docs/DESIGN-Editorial&Kinetic.md
+staticfiles/
+.env
