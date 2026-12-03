@@ -45,19 +45,19 @@ def get_cart(request) -> dict[int, int]:
     return carrito
 
 
-def _guardar(request, carrito):
+def _save_cart(request, carrito):
     request.session[SESSION_KEY] = {str(k): v for k, v in carrito.items()}
     request.session.modified = True
 
 
-def _mensaje_stock(variante):
+def _stock_message(variante):
     return (
         f"Solo quedan {variante.stock} unidades de "
         f"{variante.product.name} talla {variante.size.label}."
     )
 
 
-def add(request, variant_id: int, quantity: int) -> None:
+def add_item(request, variant_id: int, quantity: int) -> None:
     if quantity is None or quantity < 1:
         raise CartError("La cantidad debe ser al menos 1.")
 
@@ -72,19 +72,19 @@ def add(request, variant_id: int, quantity: int) -> None:
     carrito = get_cart(request)
     total = carrito.get(variante.pk, 0) + quantity
     if total > variante.stock:
-        raise CartError(_mensaje_stock(variante))
+        raise CartError(_stock_message(variante))
 
     carrito[variante.pk] = total
-    _guardar(request, carrito)
+    _save_cart(request, carrito)
 
 
-def set_quantity(request, variant_id: int, quantity: int) -> None:
+def update_quantity(request, variant_id: int, quantity: int) -> None:
     carrito = get_cart(request)
     if variant_id not in carrito:
         raise CartError("Ese producto ya no está en el carrito.")
 
     if quantity is None or quantity < 1:
-        remove(request, variant_id)
+        remove_item(request, variant_id)
         return
 
     variante = (
@@ -95,24 +95,24 @@ def set_quantity(request, variant_id: int, quantity: int) -> None:
     if variante is None or not variante.product.is_active:
         raise CartError("Ese producto ya no está disponible.")
     if quantity > variante.stock:
-        raise CartError(_mensaje_stock(variante))
+        raise CartError(_stock_message(variante))
 
     carrito[variant_id] = quantity
-    _guardar(request, carrito)
+    _save_cart(request, carrito)
 
 
-def remove(request, variant_id: int) -> None:
+def remove_item(request, variant_id: int) -> None:
     carrito = get_cart(request)
     carrito.pop(variant_id, None)
-    _guardar(request, carrito)
+    _save_cart(request, carrito)
 
 
-def clear(request) -> None:
+def clear_cart(request) -> None:
     request.session.pop(SESSION_KEY, None)
     request.session.modified = True
 
 
-def build(request) -> CartSummary:
+def get_cart_summary(request) -> CartSummary:
     """Arma el carrito contra la base: nunca confía en precios de la sesión."""
     carrito = get_cart(request)
     if not carrito:

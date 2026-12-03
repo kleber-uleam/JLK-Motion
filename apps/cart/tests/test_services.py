@@ -30,17 +30,17 @@ class CartServiceTests(TestCase):
     def test_agregar_dos_veces_suma_la_cantidad(self):
         request = self.request()
 
-        services.add(request, self.variante.pk, 1)
-        services.add(request, self.variante.pk, 2)
+        services.add_item(request, self.variante.pk, 1)
+        services.add_item(request, self.variante.pk, 2)
 
         self.assertEqual(services.get_cart(request), {self.variante.pk: 3})
 
     def test_no_permite_superar_el_stock_disponible(self):
         request = self.request()
-        services.add(request, self.variante.pk, 3)
+        services.add_item(request, self.variante.pk, 3)
 
         with self.assertRaises(services.CartError):
-            services.add(request, self.variante.pk, 2)
+            services.add_item(request, self.variante.pk, 2)
 
         self.assertEqual(services.get_cart(request), {self.variante.pk: 3})
 
@@ -48,9 +48,9 @@ class CartServiceTests(TestCase):
         request = self.request()
 
         with self.assertRaises(services.CartError):
-            services.add(request, self.variante.pk, 0)
+            services.add_item(request, self.variante.pk, 0)
         with self.assertRaises(services.CartError):
-            services.add(request, self.variante.pk, -1)
+            services.add_item(request, self.variante.pk, -1)
 
         self.assertEqual(services.get_cart(request), {})
 
@@ -58,17 +58,17 @@ class CartServiceTests(TestCase):
         request = self.request()
 
         with self.assertRaises(services.CartError):
-            services.add(request, 9999, 1)
+            services.add_item(request, 9999, 1)
 
         self.assertEqual(services.get_cart(request), {})
 
     def test_producto_inactivo_marca_la_linea_no_disponible(self):
         request = self.request()
-        services.add(request, self.variante.pk, 1)
+        services.add_item(request, self.variante.pk, 1)
         self.producto.is_active = False
         self.producto.save()
 
-        resumen = services.build(request)
+        resumen = services.get_cart_summary(request)
 
         self.assertTrue(resumen.has_problems)
         self.assertEqual(len(resumen.lines), 1)
@@ -76,21 +76,21 @@ class CartServiceTests(TestCase):
 
     def test_total_usa_el_precio_vigente(self):
         request = self.request()
-        services.add(request, self.variante.pk, 2)
+        services.add_item(request, self.variante.pk, 2)
 
-        self.assertEqual(services.build(request).total, Decimal("179.80"))
+        self.assertEqual(services.get_cart_summary(request).total, Decimal("179.80"))
 
         self.producto.price = Decimal("99.90")
         self.producto.save()
 
-        self.assertEqual(services.build(request).total, Decimal("199.80"))
+        self.assertEqual(services.get_cart_summary(request).total, Decimal("199.80"))
 
     def test_variante_borrada_se_marca_no_disponible_sin_romper(self):
         request = self.request()
-        services.add(request, self.variante.pk, 1)
+        services.add_item(request, self.variante.pk, 1)
         self.variante.delete()
 
-        resumen = services.build(request)
+        resumen = services.get_cart_summary(request)
 
         self.assertTrue(resumen.has_problems)
         self.assertEqual(len(resumen.lines), 1)

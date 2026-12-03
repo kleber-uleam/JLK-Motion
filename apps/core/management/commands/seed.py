@@ -140,8 +140,8 @@ class Command(BaseCommand):
         if options["reset"]:
             self._reset()
 
-        categorias = self._categorias()
-        tallas = self._tallas()
+        categorias = self._categories()
+        tallas = self._sizes()
 
         for datos in DEMO_PRODUCTS:
             producto, _ = Product.objects.get_or_create(
@@ -159,7 +159,7 @@ class Command(BaseCommand):
                     product=producto, size=tallas[etiqueta], defaults={"stock": stock}
                 )
 
-        self._usuarios()
+        self._users()
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -169,7 +169,7 @@ class Command(BaseCommand):
             )
         )
 
-    def _categorias(self):
+    def _categories(self):
         categorias = {}
         for nombre, slug in CATEGORIES:
             categorias[slug] = Category.objects.get_or_create(
@@ -177,7 +177,7 @@ class Command(BaseCommand):
             )[0]
         return categorias
 
-    def _tallas(self):
+    def _sizes(self):
         tallas = {}
         for etiqueta, orden in SIZES:
             tallas[etiqueta] = Size.objects.get_or_create(
@@ -185,7 +185,7 @@ class Command(BaseCommand):
             )[0]
         return tallas
 
-    def _usuarios(self):
+    def _users(self):
         demo, _ = User.objects.get_or_create(
             username=DEMO_USERNAME,
             defaults={"email": "demo@jlkmotion.com", "first_name": "Cliente"},

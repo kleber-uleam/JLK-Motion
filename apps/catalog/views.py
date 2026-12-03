@@ -9,7 +9,7 @@ from .models import Category, Product
 PAGE_SIZE = 9
 
 
-def _decimal(valor):
+def _parse_decimal(valor):
     try:
         return Decimal(valor)
     except (InvalidOperation, TypeError, ValueError):
@@ -33,11 +33,11 @@ def product_list(request):
     if category:
         productos = productos.filter(category__slug=category)
 
-    minimo = _decimal(request.GET.get("min", "").strip())
+    minimo = _parse_decimal(request.GET.get("min", "").strip())
     if minimo is not None:
         productos = productos.filter(price__gte=minimo)
 
-    maximo = _decimal(request.GET.get("max", "").strip())
+    maximo = _parse_decimal(request.GET.get("max", "").strip())
     if maximo is not None:
         productos = productos.filter(price__lte=maximo)
 

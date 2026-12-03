@@ -6,7 +6,7 @@ from apps.orders.models import Order
 
 # Cambios de estado que ofrece y acepta el panel; un pedido entregado o
 # cancelado queda cerrado.
-TRANSITIONS = {
+STATUS_TRANSITIONS = {
     Order.Status.PENDING: (
         Order.Status.PAID,
         Order.Status.SHIPPED,
@@ -21,16 +21,16 @@ TRANSITIONS = {
 CLOSED_STATUSES = (Order.Status.DELIVERED, Order.Status.CANCELLED)
 
 
-def allowed_transitions(order):
+def next_statuses(order):
     """Pares (valor, etiqueta) de los estados a los que puede pasar el pedido."""
     return [
         (estado.value, estado.label)
-        for estado in TRANSITIONS.get(order.status, ())
+        for estado in STATUS_TRANSITIONS.get(order.status, ())
     ]
 
 
 @transaction.atomic
-def change_order_status(order, new_status):
+def set_order_status(order, new_status):
     """Cambia el estado del pedido y, al cancelar, repone el stock.
 
     La reposición va siempre por `item.variant_id` (la FK), nunca por nombre de
@@ -43,7 +43,7 @@ def change_order_status(order, new_status):
             f"Un pedido {order.get_status_display().lower()} ya no cambia de estado."
         )
 
-    if new_status not in TRANSITIONS.get(order.status, ()):
+    if new_status not in STATUS_TRANSITIONS.get(order.status, ()):
         raise ValueError("Ese cambio de estado no está permitido para este pedido.")
 
     avisos = []

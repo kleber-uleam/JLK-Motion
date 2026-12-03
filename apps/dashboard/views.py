@@ -10,7 +10,7 @@ from apps.catalog.models import Product
 from apps.orders.models import Order
 
 from .forms import ProductForm, ProductSizeFormSet
-from .services import allowed_transitions, change_order_status
+from .services import next_statuses, set_order_status
 
 
 def staff_required(view):
@@ -124,7 +124,7 @@ def order_detail(request, pk):
             messages.error(request, "Ese estado no existe.")
         else:
             try:
-                avisos = change_order_status(pedido, nuevo)
+                avisos = set_order_status(pedido, nuevo)
             except ValueError as error:
                 messages.error(request, str(error))
             else:
@@ -143,7 +143,7 @@ def order_detail(request, pk):
     return render(
         request,
         "dashboard/order_detail.html",
-        {"order": pedido, "transitions": allowed_transitions(pedido)},
+        {"order": pedido, "transitions": next_statuses(pedido)},
     )
 
 

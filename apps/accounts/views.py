@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LoginView as DjangoLoginView
+from django.contrib.auth.views import LogoutView as DjangoLogoutView
 from django.urls import reverse_lazy
 from django.views.generic import FormView
 
@@ -21,10 +22,10 @@ class RegisterView(FormView):
         return super().form_valid(form)
 
 
-class JLKLoginView(LoginView):
+class LoginView(DjangoLoginView):
     template_name = "accounts/login.html"
     form_class = LoginForm
 
 
-class JLKLogoutView(LogoutView):
+class LogoutView(DjangoLogoutView):
     next_page = reverse_lazy("core:home")

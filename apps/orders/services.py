@@ -22,7 +22,7 @@ class InsufficientStock(Exception):
         )
 
 
-def _referencia_de_pago():
+def _payment_reference():
     while True:
         referencia = f"JLK-{secrets.token_hex(4).upper()}"
         if not Order.objects.filter(payment_ref=referencia).exists():
@@ -83,7 +83,7 @@ def create_order(*, user, cart, data):
         full_name=data["full_name"],
         phone=data["phone"],
         address=data["address"],
-        payment_ref=_referencia_de_pago(),
+        payment_ref=_payment_reference(),
     )
 
     for variante, cantidad, precio in lineas:

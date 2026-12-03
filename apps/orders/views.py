@@ -16,7 +16,7 @@ def checkout(request):
         messages.info(request, "Tu carrito está vacío. Agregá un producto para continuar.")
         return redirect("cart:detail")
 
-    resumen = cart_services.build(request)
+    resumen = cart_services.get_cart_summary(request)
 
     if request.method == "POST":
         form = CheckoutForm(request.POST)
@@ -29,7 +29,7 @@ def checkout(request):
                 # El carrito queda intacto para reintentar con el stock real.
                 messages.error(request, str(error))
             else:
-                cart_services.clear(request)
+                cart_services.clear_cart(request)
                 return redirect("orders:confirmation", pk=pedido.pk)
     else:
         form = CheckoutForm()
@@ -50,13 +50,13 @@ def confirmation(request, pk):
 
 
 @login_required
-def order_history(request):
+def history(request):
     pedidos = Order.objects.filter(user=request.user).prefetch_related("items")
     return render(request, "orders/history.html", {"orders": pedidos})
 
 
 @login_required
-def order_detail(request, pk):
+def detail(request, pk):
     pedido = get_object_or_404(
         Order.objects.prefetch_related("items"), pk=pk, user=request.user
     )

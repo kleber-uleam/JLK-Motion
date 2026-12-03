@@ -6,6 +6,6 @@ app_name = "accounts"
 
 urlpatterns = [
     path("registro/", views.RegisterView.as_view(), name="register"),
-    path("login/", views.JLKLoginView.as_view(), name="login"),
-    path("logout/", views.JLKLogoutView.as_view(), name="logout"),
+    path("login/", views.LoginView.as_view(), name="login"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
 ]
