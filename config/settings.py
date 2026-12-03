@@ -37,11 +37,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'core',
-    'catalog',
-    'cart',
-    'orders',
-    'dashboard',
+    'apps.core',
+    'apps.catalog',
+    'apps.cart',
+    'apps.orders',
+    'apps.dashboard',
+    'apps.accounts',
 ]
 
 MIDDLEWARE = [
@@ -66,7 +67,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'cart.context_processors.cart_count',
+                'apps.cart.context_processors.cart_count',
             ],
         },
     },

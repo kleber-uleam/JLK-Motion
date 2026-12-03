@@ -21,12 +21,12 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('core.urls')),
-    path('cuentas/', include('accounts.urls')),
-    path('catalogo/', include('catalog.urls')),
-    path('carrito/', include('cart.urls')),
-    path('', include('orders.urls')),
-    path('panel/', include('dashboard.urls')),
+    path('', include('apps.core.urls')),
+    path('cuentas/', include('apps.accounts.urls')),
+    path('catalogo/', include('apps.catalog.urls')),
+    path('carrito/', include('apps.cart.urls')),
+    path('', include('apps.orders.urls')),
+    path('panel/', include('apps.dashboard.urls')),
 ]
 
 if settings.DEBUG:
