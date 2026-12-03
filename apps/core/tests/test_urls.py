@@ -6,6 +6,7 @@ class UrlContractTests(SimpleTestCase):
     def test_rutas_publicas_no_cambian(self):
         casos = [
             ("core:home", {}, "/"),
+            ("core:health", {}, "/salud/"),
             ("catalog:list", {}, "/catalogo/"),
             ("catalog:detail", {"slug": "runner-pro"}, "/catalogo/runner-pro/"),
             ("cart:detail", {}, "/carrito/"),

@@ -1,6 +1,8 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.http import HttpResponse
+from django.middleware.security import SecurityMiddleware
+from django.test import RequestFactory, TestCase, override_settings
 
 from apps.catalog.models import Category, Product, ProductSize, Size
 
@@ -51,3 +53,27 @@ class LandingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Buzo Kinetic")
+
+
+class HealthTests(TestCase):
+    def test_salud_responde_ok(self):
+        response = self.client.get("/salud/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    @override_settings(SECURE_SSL_REDIRECT=True)
+    def test_la_sonda_de_salud_no_se_redirige(self):
+        middleware = SecurityMiddleware(lambda request: HttpResponse("ok"))
+
+        response = middleware(RequestFactory().get("/salud/"))
+
+        self.assertEqual(response.status_code, 200)
+
+    @override_settings(SECURE_SSL_REDIRECT=True)
+    def test_el_resto_del_sitio_si_se_redirige_a_https(self):
+        middleware = SecurityMiddleware(lambda request: HttpResponse("ok"))
+
+        response = middleware(RequestFactory().get("/catalogo/"))
+
+        self.assertEqual(response.status_code, 301)
