@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initSizePicker();
   initQuantityStepper();
   initModals();
+  initCardExpiry();
 });
 
 function initMobileMenu() {
@@ -113,5 +114,24 @@ function initQuantityStepper() {
 
       input.value = Math.min(Math.max(value + step, 1), max);
     });
+  });
+}
+
+function initCardExpiry() {
+  var input = document.querySelector("[data-card-expiry]");
+
+  if (!input) {
+    return;
+  }
+
+  input.addEventListener("input", function () {
+    var digitos = input.value.replace(/\D/g, "").slice(0, 4);
+    var formateado = digitos.length > 2
+      ? digitos.slice(0, 2) + "/" + digitos.slice(2)
+      : digitos;
+
+    if (input.value !== formateado) {
+      input.value = formateado;
+    }
   });
 }

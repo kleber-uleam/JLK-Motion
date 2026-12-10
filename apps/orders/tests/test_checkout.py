@@ -86,6 +86,21 @@ class CheckoutTests(TestCase):
         self.assertNotContains(response, "Confirmar pedido")
         self.assertContains(response, "Volver al carrito")
 
+    def test_vencimiento_sin_barra_se_normaliza(self):
+        self.login()
+        self.agregar_al_carrito(1)
+
+        response = self.client.post(
+            "/checkout/", self.datos_validos(card_expiry="1230")
+        )
+
+        pedido = Order.objects.get()
+        self.assertRedirects(
+            response,
+            f"/pedido/{pedido.pk}/confirmado/",
+            fetch_redirect_response=False,
+        )
+
     def test_tarjeta_invalida_no_crea_pedido(self):
         self.login()
         self.agregar_al_carrito(2)

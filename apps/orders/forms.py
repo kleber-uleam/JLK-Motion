@@ -37,7 +37,12 @@ class CheckoutForm(forms.Form):
             }
         )
         self.fields["card_expiry"].widget.attrs.update(
-            {"inputmode": "numeric", "autocomplete": "cc-exp", "placeholder": "MM/AA"}
+            {
+                "inputmode": "numeric",
+                "autocomplete": "cc-exp",
+                "placeholder": "MM/AA",
+                "data-card-expiry": "true",
+            }
         )
         self.fields["card_cvv"].widget.attrs.update(
             {"inputmode": "numeric", "autocomplete": "cc-csc", "placeholder": "123"}
@@ -51,6 +56,8 @@ class CheckoutForm(forms.Form):
 
     def clean_card_expiry(self):
         vencimiento = (self.cleaned_data["card_expiry"] or "").strip()
+        if re.fullmatch(r"\d{4}", vencimiento):
+            vencimiento = f"{vencimiento[:2]}/{vencimiento[2:]}"
         if not re.fullmatch(r"(0[1-9]|1[0-2])/\d{2}", vencimiento):
             raise forms.ValidationError("Usá el formato MM/AA.")
         return vencimiento
