@@ -4,7 +4,7 @@
     {% if product.image %}
       <img src="{{ product.image.url }}" alt="" class="product-card__image" loading="lazy">
     {% else %}
-      <img src="{% static 'img/placeholder.svg' %}" alt="" class="product-card__image" loading="lazy">
+      <img src="{% static product.fallback_image %}" alt="{{ product.name }}" class="product-card__image" loading="lazy">
     {% endif %}
     {% if product.is_sold_out %}
       <span class="badge badge--agotado label-caps">Agotado</span>

@@ -16,6 +16,14 @@ class Category(models.Model):
         return self.name
 
 
+FALLBACK_IMAGES = {
+    "calzado": "img/fallback/calzado.jpg",
+    "ropa": "img/fallback/ropa.jpg",
+    "accesorios": "img/fallback/accesorios.jpg",
+}
+DEFAULT_FALLBACK_IMAGE = "img/fallback/producto.jpg"
+
+
 class Size(models.Model):
     label = models.CharField("etiqueta", max_length=16, unique=True)
     order = models.PositiveIntegerField("orden", default=0)
@@ -62,6 +70,11 @@ class Product(models.Model):
     def is_sold_out(self) -> bool:
         """Sin variantes o con todas las tallas en stock 0."""
         return not any(variante.available for variante in self.sizes.all())
+
+    @property
+    def fallback_image(self) -> str:
+        """Imagen estática de respaldo según la categoría del producto."""
+        return FALLBACK_IMAGES.get(self.category.slug, DEFAULT_FALLBACK_IMAGE)
 
 
 class ProductSize(models.Model):

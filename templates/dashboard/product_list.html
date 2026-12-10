@@ -32,7 +32,7 @@
                 {% if product.image %}
                   <img src="{{ product.image.url }}" alt="" class="dashboard-product__image">
                 {% else %}
-                  <img src="{% static 'img/placeholder.svg' %}" alt="" class="dashboard-product__image">
+                  <img src="{% static product.fallback_image %}" alt="{{ product.name }}" class="dashboard-product__image">
                 {% endif %}
               </div>
               <div class="dashboard-product__body">

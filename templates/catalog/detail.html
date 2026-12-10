@@ -9,7 +9,7 @@
       {% if product.image %}
         <img src="{{ product.image.url }}" alt="{{ product.name }}" class="detail__image">
       {% else %}
-        <img src="{% static 'img/placeholder.svg' %}" alt="" class="detail__image">
+        <img src="{% static product.fallback_image %}" alt="{{ product.name }}" class="detail__image">
       {% endif %}
     </div>
 

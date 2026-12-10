@@ -8,9 +8,7 @@ from apps.catalog.models import Category, Product, ProductSize, Size
 class CatalogViewTests(TestCase):
     def setUp(self):
         self.calzado = Category.objects.create(name="Calzado", slug="calzado")
-        self.indumentaria = Category.objects.create(
-            name="Indumentaria", slug="indumentaria"
-        )
+        self.ropa = Category.objects.create(name="Ropa", slug="ropa")
         self.talla_m = Size.objects.create(label="M", order=1)
         self.talla_l = Size.objects.create(label="L", order=2)
 
@@ -55,7 +53,7 @@ class CatalogViewTests(TestCase):
 
     def test_filtra_por_categoria(self):
         self.crear("Runner Pro", "runner-pro", "129.90", categoria=self.calzado)
-        self.crear("Buzo Kinetic", "buzo-kinetic", "79.90", categoria=self.indumentaria)
+        self.crear("Buzo Kinetic", "buzo-kinetic", "79.90", categoria=self.ropa)
 
         response = self.client.get("/catalogo/", {"category": "calzado"})
 
@@ -77,7 +75,7 @@ class CatalogViewTests(TestCase):
 
     def test_filtros_combinados(self):
         self.crear("Runner Pro", "runner-pro", "129.90", categoria=self.calzado)
-        self.crear("Runner Buzo", "runner-buzo", "79.90", categoria=self.indumentaria)
+        self.crear("Runner Buzo", "runner-buzo", "79.90", categoria=self.ropa)
         self.crear(
             "Trail Attack",
             "trail-attack",
@@ -117,6 +115,16 @@ class CatalogViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'value="{disponible.pk}"')
         self.assertContains(response, f'value="{agotada.pk}" disabled')
+
+    def test_producto_sin_imagen_usa_el_respaldo_de_su_categoria(self):
+        self.crear("Buzo Kinetic", "buzo-kinetic", "79.90", categoria=self.ropa)
+
+        producto = Product.objects.get(slug="buzo-kinetic")
+        response = self.client.get("/catalogo/buzo-kinetic/")
+
+        self.assertEqual(producto.fallback_image, "img/fallback/ropa.jpg")
+        self.assertContains(response, "img/fallback/ropa.jpg")
+        self.assertNotContains(response, "placeholder.svg")
 
     def test_producto_sin_stock_muestra_agotado(self):
         producto = self.crear("Chaqueta Wind", "chaqueta-wind", "119.90")
