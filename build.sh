@@ -4,6 +4,9 @@
 set -o errexit
 
 pip install -r requirements.txt
+# Falla acá y no como un 500 en la página si una plantilla apunta a un
+# estático que no existe.
+python manage.py check_static_refs
 python manage.py collectstatic --no-input
 python manage.py migrate --no-input
 
