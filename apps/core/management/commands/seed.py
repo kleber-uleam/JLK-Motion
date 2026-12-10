@@ -208,11 +208,10 @@ class Command(BaseCommand):
         admin.save()
 
     def _reset(self):
-        # Order.user es PROTECT: los pedidos de los usuarios de demo se borran
-        # primero. El reset es para volver a la demo, no para conservar datos.
-        Order.objects.filter(
-            user__username__in=[DEMO_USERNAME, ADMIN_USERNAME]
-        ).delete()
+        # La demo se reinicia entera: los pedidos de cuentas de visitantes
+        # quedarían con variant=None al recrear los productos y ensuciarían el
+        # panel. Las cuentas se conservan; sólo se borran sus pedidos.
+        Order.objects.all().delete()
         # Orden obligado: Product.category es PROTECT y ProductSize cae con el producto.
         Product.objects.all().delete()
         Category.objects.all().delete()

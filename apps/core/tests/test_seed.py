@@ -59,16 +59,17 @@ class SeedTests(TestCase):
 
         self.assertEqual(Product.objects.count(), 12)
 
-    def test_reset_borra_los_pedidos_de_los_usuarios_demo(self):
+    def test_reset_borra_todos_los_pedidos(self):
         self.sembrar()
         variante = ProductSize.objects.filter(stock__gt=0).first()
+        otro = User.objects.create_user(username="comprador", password="Clave12345!")
         create_order(
-            user=User.objects.get(username="demo"),
+            user=otro,
             cart={variante.pk: 1},
             data={
-                "full_name": "Cliente Demo",
-                "phone": "0999999999",
-                "address": "Av. Siempre Viva 123",
+                "full_name": "Comprador",
+                "phone": "0988888888",
+                "address": "Av. Siempre Viva 456",
             },
         )
         self.assertEqual(Order.objects.count(), 1)
@@ -76,8 +77,9 @@ class SeedTests(TestCase):
         self.sembrar("--reset")
 
         self.assertEqual(Order.objects.count(), 0)
-        self.assertTrue(User.objects.filter(username="demo").exists())
+        self.assertTrue(User.objects.filter(username="comprador").exists())
         self.assertEqual(Product.objects.count(), 12)
+        self.assertEqual(ProductSize.objects.filter(stock=0).count(), 5)
 
     def test_precios_de_demo_en_dolares(self):
         self.sembrar()
