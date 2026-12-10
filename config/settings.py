@@ -169,6 +169,12 @@ MEDIA_ROOT = BASE_DIR / "media"
 # se usa el disco local: el desarrollo no necesita credenciales.
 SUPABASE_S3_BUCKET = os.environ.get("SUPABASE_S3_BUCKET", "").strip()
 
+# En un clon limpio todavía no hay manifest: con DEBUG se tolera y se sirve la
+# ruta sin hash para que runserver y los tests arranquen. En producción
+# (DEBUG=false) el build corre collectstatic y el manifest es estricto: un
+# estático faltante rompe el build.
+WHITENOISE_MANIFEST_STRICT = not DEBUG
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
