@@ -29,3 +29,16 @@ def required_env(name: str) -> str:
             f"Falta la variable de entorno {name}. Definila en Render → Environment."
         )
     return value
+
+
+def require_database(database_url: str, *, debug: bool) -> str:
+    """Cadena de base obligatoria en producción: SQLite efímero pierde los datos."""
+    limpia = (database_url or "").strip()
+    if limpia:
+        return limpia
+    if debug:
+        return ""
+    raise ImproperlyConfigured(
+        "Falta DATABASE_URL. En producción la base no puede ser el SQLite "
+        "efímero: definí la cadena de Supabase en Render → Environment."
+    )

@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
-from config.env import env_bool, env_list, required_env
+from config.env import env_bool, env_list, require_database, required_env
 
 
 class EnvHelpersTests(SimpleTestCase):
@@ -35,3 +35,18 @@ class EnvHelpersTests(SimpleTestCase):
     def test_required_env_devuelve_el_valor(self):
         with patch.dict(os.environ, {"SECRET_KEY": "clave"}):
             self.assertEqual(required_env("SECRET_KEY"), "clave")
+
+
+class RequireDatabaseTests(SimpleTestCase):
+    def test_debug_permite_arrancar_sin_base(self):
+        self.assertEqual(require_database("", debug=True), "")
+
+    def test_produccion_falla_sin_base(self):
+        with self.assertRaises(ImproperlyConfigured) as error:
+            require_database("  ", debug=False)
+        self.assertIn("DATABASE_URL", str(error.exception))
+
+    def test_devuelve_la_cadena_sin_espacios(self):
+        self.assertEqual(
+            require_database(" postgres://x ", debug=False), "postgres://x"
+        )

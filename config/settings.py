@@ -15,7 +15,7 @@ from pathlib import Path
 
 import dj_database_url
 
-from config.env import env_bool, env_list, required_env
+from config.env import env_bool, env_list, require_database, required_env
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -92,7 +92,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+DATABASE_URL = require_database(os.environ.get("DATABASE_URL", ""), debug=DEBUG)
 
 if DATABASE_URL:
     # TODO(usuario): usar la cadena del *Session pooler* de Supabase (puerto 5432,
