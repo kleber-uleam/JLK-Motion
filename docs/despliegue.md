@@ -23,7 +23,7 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
 
 3. **Conectar el repositorio en Render y aplicar el Blueprint.** Render lee
    `render.yaml`: servicio web `jlk-motion`, plan free, build `./build.sh`, start
-   `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60`
+   `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60`
    y sonda de salud en `/salud/`.
 
 4. **Cargar las variables que no van en el repo.** En Render → Environment:
@@ -63,20 +63,25 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
      productos publicados.» y no falla.
    - `GET /catalogo/` y `GET /panel/` → responden en su ruta de siempre.
 
-7. **Sembrar la base una sola vez**, desde Render → Shell:
-
-   ```bash
-   python manage.py createsuperuser
-   python manage.py seed
-   ```
-
-   **Nunca `seed --reset` en producción**: borra catálogo, tallas y los pedidos
-   de los usuarios demo. `build.sh` no lo corre y no debe agregarse.
+7. **La semilla la corre el build.** `build.sh` ejecuta
+   `python manage.py seed --reset` cuando `SEED_DEMO=true` (ya viene así en
+   `render.yaml`). El comando crea los 12 productos, las 48 variantes, el
+   usuario `demo` y el usuario `admin` staff, así que no hace falta Shell ni
+   `createsuperuser`. Cada deploy y cada reinicio del build **vuelve la demo al
+   estado inicial**: se borran los pedidos y las ediciones del panel. Es el
+   compromiso aceptado para que el sitio nunca arranque vacío en el plan free.
 
 ## Limitaciones conocidas
 
 - **Spin-down:** el plan free duerme el servicio a los 15 minutos sin tráfico y
-  tarda cerca de un minuto en despertar. No es una falla.
+  tarda cerca de un minuto en despertar. No es una falla. Conviene abrir la URL
+  unos minutos antes de la demo.
+- **Datos efímeros:** cada deploy reinicia la demo (`seed --reset` en el build).
+  Los pedidos y los cambios hechos desde el panel se pierden. Las cuentas de
+  visitantes se conservan.
+- **Supabase en pausa:** un proyecto free se pausa tras una semana sin uso y el
+  build falla al migrar. Antes de desplegar, abrir el panel de Supabase para
+  despertarlo.
 - **Imágenes en Supabase Storage:** el `media/` local queda solo para desarrollo.
   La cuota de Storage y de egreso depende del plan de Supabase; si se agota, las
   imágenes nuevas fallan al subir y las viejas dejan de verse.
@@ -98,7 +103,8 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
 1. Proyecto y cadena de Supabase (pasos 1 y 2).
 2. `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con el dominio real (paso 4).
 3. Conectar el repo en Render y aplicar el Blueprint (paso 3).
-4. `createsuperuser` y `seed` una vez en la Shell (paso 7).
+4. Verificar que `SEED_DEMO=true` quede cargada por el Blueprint; la semilla y
+   los usuarios los crea el build.
 5. Crear el bucket público `media` y cargar las seis variables `SUPABASE_S3_*`
    en Render (paso 5).
 6. Si hay dominio propio: agregarlo en Render y a las dos variables del paso 4;

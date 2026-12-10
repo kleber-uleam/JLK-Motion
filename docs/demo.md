@@ -13,6 +13,9 @@ La portada es la landing en `/`; el catálogo vive en `/catalogo/`.
 .venv/Scripts/python.exe manage.py runserver
 ```
 
+En la URL de Render no se corre nada: el build ya sembró la demo. Cada deploy
+reinicia los datos, así que las credenciales de abajo son siempre válidas.
+
 `seed --reset` borra el catálogo, las tallas y los usuarios de demo, y vuelve a
 sembrar 12 productos, 48 variantes y 3 categorías. También borra los **pedidos de
 los usuarios demo y admin**: `Order.user` es `PROTECT`, así que sin ese borrado
@@ -120,8 +123,9 @@ renombró una talla, el reset la restaura a la etiqueta original).
   «Actualizar»).
 - Las tablas del panel (productos y pedidos) no colapsan en móvil; se ven bien en
   escritorio.
-- `seed --reset` borra los pedidos de `demo` y `admin`, no los de otras cuentas:
-  esos pedidos conservan su snapshot pero pierden la FK a la variante, así que una
-  cancelación posterior avisa que no pudo reponer el stock.
+- `seed --reset` borra todos los pedidos (incluidos los de cuentas nuevas), no
+  las cuentas. Los productos se recrean con PK nuevos, así que un pedido
+  anterior que sobreviva a un reset no podría reponer stock; por eso se borran
+  todos.
 - SQLite ignora `select_for_update`: la creación del pedido se sostiene en
   `transaction.atomic` y la validación de stock previa.
