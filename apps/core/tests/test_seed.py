@@ -50,6 +50,25 @@ class SeedTests(TestCase):
 
         self.assertTrue(Product.objects.filter(name__icontains="run").exists())
 
+    def test_if_empty_siembra_cuando_el_catalogo_esta_vacio(self):
+        self.sembrar("--if-empty")
+
+        self.assertEqual(Product.objects.count(), 12)
+
+    def test_if_empty_no_toca_un_catalogo_con_datos(self):
+        self.sembrar("--if-empty")
+        Product.objects.create(
+            name="Extra",
+            slug="extra",
+            price=Decimal("10.00"),
+            category=Category.objects.get(slug="ropa"),
+        )
+
+        self.sembrar("--if-empty")
+
+        self.assertEqual(Product.objects.count(), 13)
+        self.assertTrue(Product.objects.filter(slug="extra").exists())
+
     def test_seed_reset_es_idempotente(self):
         self.sembrar()
         self.sembrar()

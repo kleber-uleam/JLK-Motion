@@ -134,9 +134,18 @@ class Command(BaseCommand):
             action="store_true",
             help="Borra productos, categorías, tallas y usuarios de demo antes de sembrar.",
         )
+        parser.add_argument(
+            "--if-empty",
+            action="store_true",
+            help="Solo siembra si el catálogo está vacío. Pensado para el arranque.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["if_empty"] and Product.objects.exists():
+            self.stdout.write("SEMILLA: el catálogo ya tiene datos; no se toca nada.")
+            return
+
         if options["reset"]:
             self._reset()
 
@@ -163,7 +172,7 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Demo lista: {Product.objects.count()} productos, "
+                f"SEMILLA: demo lista con {Product.objects.count()} productos, "
                 f"{ProductSize.objects.count()} variantes, "
                 f"{Category.objects.count()} categorías."
             )

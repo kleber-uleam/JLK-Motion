@@ -63,13 +63,15 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
      productos publicados.» y no falla.
    - `GET /catalogo/` y `GET /panel/` → responden en su ruta de siempre.
 
-7. **La semilla la corre el build.** `build.sh` ejecuta
-   `python manage.py seed --reset` cuando `SEED_DEMO=true` (ya viene así en
-   `render.yaml`). El comando crea los 12 productos, las 48 variantes, el
-   usuario `demo` y el usuario `admin` staff, así que no hace falta Shell ni
-   `createsuperuser`. Cada deploy y cada reinicio del build **vuelve la demo al
-   estado inicial**: se borran los pedidos y las ediciones del panel. Es el
-   compromiso aceptado para que el sitio nunca arranque vacío en el plan free.
+7. **La semilla la corre el build y, si hace falta, el arranque.** `build.sh`
+   ejecuta `python manage.py seed --reset` salvo que `SEED_DEMO=false`. Al
+   arrancar, `config/wsgi.py` ejecuta `seed --if-empty`: si el catálogo está
+   vacío lo siembra y deja en el log de Render una línea `SEMILLA: ...`. El
+   comando crea los 12 productos, las 48 variantes, el usuario `demo` y el
+   usuario `admin` staff, así que no hace falta Shell ni `createsuperuser`.
+   Cada deploy **vuelve la demo al estado inicial**: se borran los pedidos y las
+   ediciones del panel. Es el compromiso aceptado para que el sitio nunca
+   arranque vacío en el plan free.
 
 ## Limitaciones conocidas
 
@@ -77,6 +79,8 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
   tarda cerca de un minuto en despertar. No es una falla. Conviene abrir la URL
   unos minutos antes de la demo.
 - **Datos efímeros:** cada deploy reinicia la demo (`seed --reset` en el build).
+  Si el build no alcanza la base, el arranque siembra solo cuando el catálogo
+  está vacío, así que no borra datos de un servicio ya sembrado.
   Los pedidos y los cambios hechos desde el panel se pierden. Las cuentas de
   visitantes se conservan.
 - **Supabase en pausa:** un proyecto free se pausa tras una semana sin uso y el
@@ -103,8 +107,8 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
 1. Proyecto y cadena de Supabase (pasos 1 y 2).
 2. `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con el dominio real (paso 4).
 3. Conectar el repo en Render y aplicar el Blueprint (paso 3).
-4. Verificar que `SEED_DEMO=true` quede cargada por el Blueprint; la semilla y
-   los usuarios los crea el build.
+4. Opcional: `SEED_DEMO=false` desactiva la semilla. Si no está definida, la
+   demo se siembra igual: en el build y, con el catálogo vacío, al arrancar.
 5. Crear el bucket público `media` y cargar las seis variables `SUPABASE_S3_*`
    en Render (paso 5).
 6. Si hay dominio propio: agregarlo en Render y a las dos variables del paso 4;

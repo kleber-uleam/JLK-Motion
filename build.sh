@@ -12,6 +12,9 @@ python manage.py migrate --no-input
 
 # Sin Shell en el plan free, la semilla va en el build. --reset vuelve la demo
 # a un estado conocido en cada deploy (decisión aceptada para la demo).
-if [ "${SEED_DEMO:-false}" = "true" ]; then
+# Se siembra por defecto: si SEED_DEMO no llegó al build, el sitio no queda
+# vacío. SEED_DEMO=false la desactiva.
+if [ "${SEED_DEMO:-true}" != "false" ]; then
+  echo "SEMILLA: sembrando la demo del build"
   python manage.py seed --reset
 fi
