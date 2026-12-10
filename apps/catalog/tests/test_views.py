@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.templatetags.static import static
 from django.test import TestCase
 
 from apps.catalog.models import Category, Product, ProductSize, Size
@@ -123,7 +124,7 @@ class CatalogViewTests(TestCase):
         response = self.client.get("/catalogo/buzo-kinetic/")
 
         self.assertEqual(producto.fallback_image, "img/fallback/ropa.jpg")
-        self.assertContains(response, "img/fallback/ropa.jpg")
+        self.assertContains(response, static("img/fallback/ropa.jpg"))
         self.assertNotContains(response, "placeholder.svg")
 
     def test_producto_sin_stock_muestra_agotado(self):
