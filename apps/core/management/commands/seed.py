@@ -16,7 +16,7 @@ ADMIN_PASSWORD = "Admin12345!"
 
 CATEGORIES = [
     ("Calzado", "calzado"),
-    ("Indumentaria", "indumentaria"),
+    ("Ropa", "ropa"),
     ("Accesorios", "accesorios"),
 ]
 
@@ -28,7 +28,7 @@ DEMO_PRODUCTS = [
     {
         "name": "Camiseta Dry Run",
         "slug": "camiseta-dry-run",
-        "category": "indumentaria",
+        "category": "ropa",
         "description": "Camiseta de tejido técnico con secado rápido para entrenar al aire libre.",
         "price": Decimal("49.90"),
         "stock": {"S": 8, "M": 10, "L": 6, "XL": 4},
@@ -36,7 +36,7 @@ DEMO_PRODUCTS = [
     {
         "name": "Short Sprint",
         "slug": "short-sprint",
-        "category": "indumentaria",
+        "category": "ropa",
         "description": "Short liviano con malla interior y bolsillo trasero con cierre.",
         "price": Decimal("59.90"),
         "stock": {"S": 6, "M": 8, "L": 5, "XL": 3},
@@ -53,7 +53,7 @@ DEMO_PRODUCTS = [
     {
         "name": "Buzo Kinetic",
         "slug": "buzo-kinetic",
-        "category": "indumentaria",
+        "category": "ropa",
         "description": "Buzo de algodón pesado con capucha forrada y puños acanalados.",
         "price": Decimal("79.90"),
         "stock": {"S": 5, "M": 6, "L": 4, "XL": 2},
@@ -85,7 +85,7 @@ DEMO_PRODUCTS = [
     {
         "name": "Chaqueta Wind Run",
         "slug": "chaqueta-wind-run",
-        "category": "indumentaria",
+        "category": "ropa",
         "description": "Chaqueta cortaviento plegable con costuras selladas.",
         "price": Decimal("119.90"),
         "stock": {"S": 0, "M": 0, "L": 0, "XL": 0},

@@ -39,6 +39,12 @@ class SeedTests(TestCase):
             sum(1 for producto in Product.objects.all() if producto.is_sold_out), 1
         )
 
+    def test_seed_usa_categoria_ropa(self):
+        self.sembrar()
+
+        self.assertTrue(Category.objects.filter(name="Ropa", slug="ropa").exists())
+        self.assertFalse(Category.objects.filter(slug="indumentaria").exists())
+
     def test_seed_tiene_productos_para_la_busqueda_run(self):
         self.sembrar()
 
