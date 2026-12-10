@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'storages',
     'apps.core',
     'apps.catalog',
     'apps.cart',
@@ -162,12 +163,35 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = BASE_DIR / "media"
 
-# TODO(usuario): en Render el disco es efímero: las imágenes subidas se pierden
-# en cada redeploy y `media/` no se sirve con DEBUG=false. Mientras no haya
-# almacenamiento externo (Supabase Storage o cualquier S3), las fichas usarán
-# el placeholder y las imágenes ya subidas responderán 404.
+# En producción las imágenes viven en Supabase Storage (S3). Sin bucket definido
+# se usa el disco local: el desarrollo no necesita credenciales.
+SUPABASE_S3_BUCKET = os.environ.get("SUPABASE_S3_BUCKET", "").strip()
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}
+
+if SUPABASE_S3_BUCKET:
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        "OPTIONS": {
+            "bucket_name": SUPABASE_S3_BUCKET,
+            "endpoint_url": required_env("SUPABASE_S3_ENDPOINT_URL"),
+            "region_name": required_env("SUPABASE_S3_REGION"),
+            "access_key": required_env("SUPABASE_S3_ACCESS_KEY_ID"),
+            "secret_key": required_env("SUPABASE_S3_SECRET_ACCESS_KEY"),
+            "custom_domain": required_env("SUPABASE_S3_CUSTOM_DOMAIN"),
+            "addressing_style": "path",
+            "querystring_auth": False,
+            "signature_version": "s3v4",
+            "file_overwrite": False,
+        },
+    }
 
 
 # Authentication

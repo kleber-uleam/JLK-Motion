@@ -37,13 +37,33 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
    `SECRET_KEY` la genera el Blueprint (`generateValue: true`); `DEBUG` ya viene
    en `false` y `DB_DISABLE_SERVER_SIDE_CURSORS` en `false`.
 
-5. **Verificar el servicio.** Con el primer deploy terminado:
+5. **Crear el bucket de imágenes en Supabase.** En Supabase → Storage, creá un
+   bucket llamado `media` y marcalo **público**: con bucket privado las fichas
+   del catálogo devuelven 403. En Supabase → Storage → S3, copiá el endpoint, la
+   región y generá un par de claves.
+
+   En Render → Environment agregá:
+
+   | Variable | Valor |
+   | --- | --- |
+   | `SUPABASE_S3_BUCKET` | `media` |
+   | `SUPABASE_S3_ENDPOINT_URL` | `https://<project-ref>.storage.supabase.co/storage/v1/s3` |
+   | `SUPABASE_S3_REGION` | la región del proyecto, por ejemplo `us-east-1` |
+   | `SUPABASE_S3_ACCESS_KEY_ID` | la clave generada |
+   | `SUPABASE_S3_SECRET_ACCESS_KEY` | el secreto generado |
+   | `SUPABASE_S3_CUSTOM_DOMAIN` | `<project-ref>.supabase.co/storage/v1/object/public/media` |
+
+   Las claves S3 dan acceso total a todos los buckets: van solo del lado del
+   servidor y nunca al repositorio. Si falta una, el arranque falla con
+   «Falta la variable de entorno …».
+
+6. **Verificar el servicio.** Con el primer deploy terminado:
    - `GET /salud/` → `200 {"status": "ok"}` (no consulta la base).
    - `GET /` → 200 con la landing. Si la base está vacía, dice «Todavía no hay
      productos publicados.» y no falla.
    - `GET /catalogo/` y `GET /panel/` → responden en su ruta de siempre.
 
-6. **Sembrar la base una sola vez**, desde Render → Shell:
+7. **Sembrar la base una sola vez**, desde Render → Shell:
 
    ```bash
    python manage.py createsuperuser
@@ -57,10 +77,9 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
 
 - **Spin-down:** el plan free duerme el servicio a los 15 minutos sin tráfico y
   tarda cerca de un minuto en despertar. No es una falla.
-- **Disco efímero:** las imágenes subidas a `media/` se pierden en cada redeploy.
-- **Media sin servir:** con `DEBUG=false` Django no sirve `media/`; las fichas usan
-  el placeholder y las imágenes ya subidas responden 404. La portada y el catálogo
-  siguen respondiendo 200 (deuda documentada con `TODO(usuario)` en `settings.py`).
+- **Imágenes en Supabase Storage:** el `media/` local queda solo para desarrollo.
+  La cuota de Storage y de egreso depende del plan de Supabase; si se agota, las
+  imágenes nuevas fallan al subir y las viejas dejan de verse.
 - **gunicorn no corre en Windows:** el `startCommand` se verifica en el primer
   deploy; en local la aproximación es `manage.py runserver` con `DEBUG=false`.
 
@@ -79,7 +98,8 @@ Runbook del despliegue en producción. El build y el arranque ya están definido
 1. Proyecto y cadena de Supabase (pasos 1 y 2).
 2. `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` con el dominio real (paso 4).
 3. Conectar el repo en Render y aplicar el Blueprint (paso 3).
-4. `createsuperuser` y `seed` una vez en la Shell (paso 6).
-5. Decidir el almacenamiento de imágenes (Supabase Storage o cualquier S3).
+4. `createsuperuser` y `seed` una vez en la Shell (paso 7).
+5. Crear el bucket público `media` y cargar las seis variables `SUPABASE_S3_*`
+   en Render (paso 5).
 6. Si hay dominio propio: agregarlo en Render y a las dos variables del paso 4;
    recién entonces activar HSTS.
